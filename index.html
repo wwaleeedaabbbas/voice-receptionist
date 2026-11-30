@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Voice Receptionist &amp; Appointment Booking | Pixel AI Solutions</title>
+  <meta name="description" content="AI Voice Receptionist interactive workflow demo by Pixel AI Solutions. Sample data only.">
+  <link rel="icon" href="/pixel-p.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="pxd pxd-brand">
+    <a href="https://pixelaisolutions.com"><img src="/pixel-p.svg" width="25" height="40" alt="">Pixel AI Solutions</a>
+    <a class="pxd-back" href="https://pixelaisolutions.com/services#voice-receptionist">&larr; Back to services</a>
+  </header>
+
+  <main class="pxd">
+    <section class="pxd-hero">
+      <span class="pxd-badge">Mock demo &middot; sample data</span>
+      <h1>Every call answered. Every next step clear.</h1>
+      <p>Play a sample call. The receptionist answers only from approved information, books into a live calendar without double-booking, and hands the team a summary. Try a guided call or type your own.</p>
+    </section>
+    <ol class="pxd-steps"><li>Pick a call</li><li>Watch it handled</li><li>Review what your team receives</li></ol>
+    <p class="pxd-sample-note">This demo follows fixed rules on invented data (Northwind Clinic). No phone line, calendar, AI model or message is used, and nothing leaves your browser. A live version uses your own approved information, calendar and phone number.</p>
+
+    <div class="pxd-columns">
+      <section class="pxd-panel" aria-labelledby="setup-title">
+        <h2 id="setup-title">1. Choose a call</h2>
+        <div class="pxd-office" role="group" aria-label="Office status">
+          <span>Office is</span>
+          <button type="button" class="pxd-toggle" id="office-open" aria-pressed="true">Open</button>
+          <button type="button" class="pxd-toggle" id="office-closed" aria-pressed="false">After hours</button>
+        </div>
+        <div class="pxd-list" id="scenarios"></div>
+
+        <h3>Approved information</h3>
+        <p class="pxd-small">The receptionist can say only this. Anything else becomes a callback.</p>
+        <ul class="pxd-approved" id="approved"></ul>
+
+        <h3>This week's calendar</h3>
+        <div class="pxd-cal" id="calendar" role="img" aria-label="Weekly calendar showing booked and free appointment slots"></div>
+        <p class="pxd-legend"><span class="k free"></span>Free <span class="k busy"></span>Booked <span class="k new"></span>Booked on this call</p>
+      </section>
+
+      <section class="pxd-panel pxd-call" aria-labelledby="call-title">
+        <h2 id="call-title">2. The call</h2>
+        <div class="pxd-phone">
+          <div class="pxd-phone-head">
+            <strong>Northwind Clinic</strong>
+            <span class="pxd-live" id="live">Ready</span>
+          </div>
+          <div class="pxd-transcript" id="transcript" role="log" aria-live="polite" aria-label="Call transcript"></div>
+          <div class="pxd-chips" id="chips"></div>
+          <form class="pxd-say" id="say" autocomplete="off">
+            <label class="pxd-sr" for="say-input">Say something as the caller</label>
+            <input id="say-input" type="text" placeholder="Type as the caller…" maxlength="160">
+            <button type="submit" id="say-send">Send</button>
+          </form>
+          <div class="pxd-actions pxd-call-actions">
+            <button type="button" class="pxd-secondary" id="new-call">Start a new call</button>
+            <button type="button" class="pxd-secondary" id="end-call">Hang up</button>
+            <label class="pxd-check pxd-voice"><input type="checkbox" id="read-aloud"> Read aloud</label>
+          </div>
+        </div>
+
+        <h3>What the receptionist did</h3>
+        <ol class="pxd-log" id="log" aria-live="polite"><li class="empty">Actions appear here as the call goes on.</li></ol>
+
+        <div class="pxd-handoff" id="handoff" hidden>
+          <h3>3. What your team receives</h3>
+          <dl class="pxd-summary-grid" id="summary"></dl>
+        </div>
+      </section>
+    </div>
+  </main>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
