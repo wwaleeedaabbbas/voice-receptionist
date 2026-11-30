@@ -26,14 +26,14 @@ npm test        # engine tests (Node 20+)
 npm start       # http://127.0.0.1:5180  (set PORT to change)
 ```
 
-No dependencies and no build step. Deploy the folder as a static site (Vercel serves `index.html` as is).
+No dependencies and no build step. The site is the `public/` folder; `vercel.json` tells Vercel to serve it as plain static files (framework: none), so the Application Preset can stay on Other.
 
 ## Files
 
 | File | Purpose |
 | --- | --- |
-| `engine.js` | The call logic: intents, approved information, calendar checks, summaries, guided scenarios |
-| `app.js` | Connects the engine to the page |
-| `index.html`, `styles.css` | The page, in the Pixel AI Solutions style |
+| `public/engine.js` | The call logic: intents, approved information, calendar checks, summaries, guided scenarios |
+| `public/app.js` | Connects the engine to the page |
+| `public/index.html`, `public/styles.css` | The page, in the Pixel AI Solutions style |
 | `tests/engine.test.mjs` | Checks booking, double-booking, no invented prices, urgent calls, after-hours behaviour |
-| `server.mjs` | Local preview server only |
+| `scripts/dev-server.mjs` | Local preview server only |

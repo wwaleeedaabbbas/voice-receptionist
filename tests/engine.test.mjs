@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { newCall, greeting, hear, endCall, SCENARIOS, freeStarts, isFree, TIMES, DAYS, SERVICES } from '../engine.js';
+import { newCall, greeting, hear, endCall, SCENARIOS, freeStarts, isFree, TIMES, DAYS, SERVICES } from '../public/engine.js';
 
 const call = (opts) => greeting(newCall(opts));
 const say = (s, ...lines) => { for (const l of lines) hear(s, l); return s; };
