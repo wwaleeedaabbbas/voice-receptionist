@@ -1,8 +1,13 @@
 import { APPROVED, DAYS, DAY_NAMES, TIMES, SCENARIOS, newCall, greeting, hear, endCall } from './engine.js';
+import { aiStatus, aiCall } from './ai-client.js';
+import { heardAs } from './ai-rules.js';
+
+let AI = { live: false };
 
 const $ = (id) => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const wait = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 let call, open = true, busy = false, token = 0, shownMessages = 0, shownEvents = 0;
 
@@ -18,7 +23,7 @@ $('scenarios').innerHTML = SCENARIOS.map((s) =>
 function renderCalendar() {
   $('calendar').innerHTML = DAYS.map((d) => `<div class="day"><h4>${d}</h4>${TIMES.map((t) => {
     const slot = call.cal[d][t];
-    return `<div class="s ${slot ? (slot.fresh ? 'new' : 'busy') : ''}" title="${DAY_NAMES[d]} ${t}${slot ? ' · ' + (slot.fresh ? slot.who : 'booked') : ' · free'}"></div>`;
+    return `<div class="s ${slot ? (slot.fresh ? 'new' : 'busy') : ''}" title="${DAY_NAMES[d]} ${t}${slot ? ' · ' + (slot.fresh ? esc(slot.who) : 'booked') : ' · free'}"></div>`;
   }).join('')}</div>`).join('');
 }
 
@@ -41,7 +46,7 @@ function speak(text) {
 function renderLog() {
   const list = $('log');
   if (!call.events.length) { list.innerHTML = '<li class="empty">Actions appear here as the call goes on.</li>'; return; }
-  list.innerHTML = call.events.map((e) => `<li class="${e.kind}">${e.text}</li>`).join('');
+  list.innerHTML = call.events.map((e) => `<li class="${e.kind}">${esc(e.text)}</li>`).join('');
 }
 function renderChips() {
   $('chips').innerHTML = '';
@@ -58,7 +63,7 @@ function renderSummary() {
   $('summary').innerHTML = [
     ['Caller', s.caller], ['Reason', s.reason], ['Outcome', s.outcome + (s.detail ? ` (${s.detail})` : '')],
     ['Next step', s.next], ['Attached', `Full transcript (${s.messages} lines)`],
-  ].map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join('');
+  ].map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
 }
 function setControls() {
   const locked = busy || call.done;
@@ -81,11 +86,16 @@ async function sync(myToken) {
   shownEvents = call.events.length; renderLog(); renderCalendar(); renderSummary(); renderChips(); setControls();
 }
 
-async function callerSays(text) {
+async function callerSays(text, typed = false) {
   if (busy || call.done) return;
   busy = true; setControls(); renderChips();
   const myToken = token;
-  hear(call, text);
+  let heard = null;
+  if (typed && AI.live) {
+    try { const r = await aiCall({ task: 'hear', text, stage: call.stage, offered: call.offered }); heard = heardAs(r.result, text, call.stage); } catch { /* the rules read the words as they are */ }
+    if (myToken !== token) return;
+  }
+  hear(call, text, heard);
   await sync(myToken);
   if (myToken !== token) return;
   busy = false; setControls(); renderChips();
@@ -138,7 +148,28 @@ $('office-open').addEventListener('click', () => setOffice(true));
 $('office-closed').addEventListener('click', () => setOffice(false));
 $('new-call').addEventListener('click', startCall);
 $('end-call').addEventListener('click', async () => { if (call.done) return; token++; busy = false; endCall(call); await sync(token); });
-$('say').addEventListener('submit', (e) => { e.preventDefault(); const v = $('say-input').value.trim(); if (!v) return; $('say-input').value = ''; callerSays(v); });
+$('say').addEventListener('submit', (e) => { e.preventDefault(); const v = $('say-input').value.trim(); if (!v) return; $('say-input').value = ''; callerSays(v, true); });
+
+// speak instead of typing, where the browser supports it
+const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (Recognition) {
+  const mic = document.createElement('button'); mic.type = 'button'; mic.id = 'mic'; mic.className = $('say-send').className; mic.textContent = 'Speak';
+  $('say-send').after(mic);
+  mic.addEventListener('click', () => {
+    if (busy || call.done) return;
+    const rec = new Recognition(); const myToken = token; rec.lang = 'en-GB';
+    mic.textContent = 'Listening…'; mic.disabled = true;
+    rec.onresult = (e) => { if (myToken === token) callerSays(e.results[0][0].transcript.slice(0, 300), true); };
+    rec.onend = () => { mic.textContent = 'Speak'; mic.disabled = false; };
+    rec.start();
+  });
+}
+aiStatus().then((s) => {
+  AI = s;
+  const badge = document.createElement('span'); badge.textContent = s.live ? `AI on · ${s.label}` : 'AI off · built-in rules';
+  badge.style.cssText = 'font-size:12px;font-weight:600;padding:3px 9px;border-radius:99px;border:1px solid currentColor;margin-left:8px';
+  $('live').after(badge);
+});
 
 reset();
 startCall();

@@ -163,11 +163,16 @@ export function greeting(s) {
   return s;
 }
 
-export function hear(s, raw) {
-  const text = String(raw || '').trim();
-  if (!text || s.done) return s;
-  s.messages.push({ who: 'caller', text });
+// heard: an optional plain restatement of the caller's words (from the AI); the transcript keeps what was said
+export function hear(s, raw, heard) {
+  const said = String(raw || '').trim();
+  if (!said || s.done) return s;
+  s.messages.push({ who: 'caller', text: said });
   s.suggestions = [];
+  return handle(s, rx.emergency.test(said) ? said : heard || said);
+}
+
+function handle(s, text) {
 
   // urgent matters always go to a person first
   if (rx.emergency.test(text)) return urgent(s);
@@ -207,9 +212,8 @@ function info(s, topic, answer) {
 function closing(s, text) {
   if (rx.no.test(text) || rx.thanks.test(text)) { say(s, 'Thanks for calling. Goodbye.'); return finish(s, s.outcome || 'info'); }
   s.stage = 'idle';
-  return hear2(s, text);
+  return handle(s, text);
 }
-function hear2(s, text) { s.messages.pop(); return hear(s, text); }
 
 function urgent(s) {
   log(s, 'Urgent wording detected: the team is alerted and no advice is given', 'alert');
