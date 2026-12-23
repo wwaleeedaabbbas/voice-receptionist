@@ -12,15 +12,15 @@ if (existsSync(envFile)) for (const line of readFileSync(envFile, 'utf8').split(
 const { default: ai } = await import(new URL('api/ai.js', here));
 
 const root = fileURLToPath(new URL('public/', here));
-const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-const allowed = new Set(['/theme.css', '/shell.js', '/index.html', '/app.js', '/engine.js', '/styles.css', '/pixel-p.svg', '/pixel-sora.woff2', '/ai-client.js', '/ai-rules.js']);
+const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json; charset=utf-8', '.mp3': 'audio/mpeg' };
+const allowed = new Set(['/theme.css', '/shell.js', '/index.html', '/app.js', '/engine.js', '/styles.css', '/pixel-p.svg', '/pixel-sora.woff2', '/ai-client.js', '/ai-rules.js', '/call.css', '/voice.js', '/guided.js', '/voice/manifest.json']);
 const port = Number(process.env.PORT) || 5180;
 
 createServer(async (req, res) => {
   let path = normalize(new URL(req.url, 'http://x').pathname).replace(/\\/g, '/');
   if (path === '/api/ai') return ai(req, res);
   if (path === '/') path = '/index.html';
-  if (!allowed.has(path)) { res.writeHead(404); return res.end('Not found'); }
+  if (!allowed.has(path) && !/^\/voice\/[0-9a-f]{12}\.mp3$/.test(path)) { res.writeHead(404); return res.end('Not found'); }
   try {
     const body = await readFile(join(root, path));
     res.writeHead(200, { 'content-type': types[extname(path)] || 'application/octet-stream', 'cache-control': 'no-store' });

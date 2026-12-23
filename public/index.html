@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" style="--pxa:#0b6b73">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,71 +8,75 @@
   <link rel="icon" href="pixel-p.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="theme.css">
+  <link rel="stylesheet" href="call.css">
 </head>
 <body>
   <header class="pxd pxd-brand">
     <a href="https://pixelaisolutions.com"><img src="pixel-p.svg" width="25" height="40" alt="">Pixel AI Solutions</a>
-    <a class="pxd-back" href="https://pixelaisolutions.com/services#voice-receptionist">&larr; Back to services</a>
+    <button type="button" class="pxt-link" data-about>About</button>
+    <a class="pxd-back" href="https://pixelaisolutions.com/services#voice-receptionist">All services</a>
   </header>
 
   <main class="pxd">
     <section class="pxd-hero">
-      <span class="pxd-badge">Live AI demo &middot; sample data</span>
       <h1>Every call answered. Every next step clear.</h1>
-      <p>Play a sample call. The receptionist answers only from approved information, books into a live calendar without double-booking, and hands the team a summary. Try a guided call or type your own.</p>
+      <p>Pick a caller and listen, or be the caller yourself. The receptionist answers only from approved information, books into a live calendar without double-booking, and hands your team a summary.</p>
     </section>
-    <ol class="pxd-steps"><li>Pick a call</li><li>Watch it handled</li><li>Review what your team receives</li></ol>
-    <p class="pxd-sample-note">This demo runs on invented data (Northwind Clinic). Booking, escalation and every word the receptionist says follow fixed, approved rules. When AI is on (Claude on AWS Bedrock, with OpenRouter and Google Gemini as fallbacks) it helps understand what you type or say in your own words; that text is sent to the AI. The Speak button uses your browser’s speech recognition, which may send audio to the browser maker. No phone line or real calendar is connected. Please do not give real personal or health details.</p>
 
-    <div class="pxd-columns">
-      <section class="pxd-panel" aria-labelledby="setup-title">
-        <h2 id="setup-title">1. Choose a call</h2>
-        <div class="pxd-office" role="group" aria-label="Office status">
-          <span>Office is</span>
-          <button type="button" class="pxd-toggle" id="office-open" aria-pressed="true">Open</button>
-          <button type="button" class="pxd-toggle" id="office-closed" aria-pressed="false">After hours</button>
-        </div>
-        <div class="pxd-list" id="scenarios"></div>
+    <section class="vc-window" data-url="Northwind Clinic · reception line" data-static aria-label="Voice receptionist">
+      <div class="vc-grid">
+        <section class="vc-pick" aria-labelledby="pick-title">
+          <h2 id="pick-title">Listen to a call</h2>
+          <div class="vc-list" id="scenarios"></div>
+        </section>
 
-        <h3>Approved information</h3>
-        <p class="pxd-small">The receptionist can say only this. Anything else becomes a callback.</p>
-        <ul class="pxd-approved" id="approved"></ul>
-
-        <h3>This week's calendar</h3>
-        <div class="pxd-cal" id="calendar" role="img" aria-label="Weekly calendar showing booked and free appointment slots"></div>
-        <p class="pxd-legend"><span class="k free"></span>Free <span class="k busy"></span>Booked <span class="k new"></span>Booked on this call</p>
-      </section>
-
-      <section class="pxd-panel pxd-call" aria-labelledby="call-title">
-        <h2 id="call-title">2. The call</h2>
-        <div class="pxd-phone">
-          <div class="pxd-phone-head">
-            <strong>Northwind Clinic</strong>
-            <span class="pxd-live" id="live">Ready</span>
+        <section class="vc-phone" aria-labelledby="call-title">
+          <header class="vc-head">
+            <div><h2 id="call-title">Northwind Clinic</h2><span class="pxd-live" id="live">Ready</span></div>
+            <button type="button" class="vc-sound" id="sound" aria-pressed="true">Sound on</button>
+          </header>
+          <div class="vc-stage" id="stage">
+            <canvas id="wave" class="vc-wave" aria-hidden="true"></canvas>
+            <button type="button" class="vc-start" id="new-call">Call the clinic</button>
           </div>
           <div class="pxd-transcript" id="transcript" role="log" aria-live="polite" aria-label="Call transcript"></div>
           <div class="pxd-chips" id="chips"></div>
           <form class="pxd-say" id="say" autocomplete="off">
             <label class="pxd-sr" for="say-input">Say something as the caller</label>
-            <input id="say-input" type="text" placeholder="Type as the caller…" maxlength="160">
+            <input id="say-input" type="text" placeholder="Type as the caller" maxlength="160">
             <button type="submit" id="say-send">Send</button>
           </form>
-          <div class="pxd-actions pxd-call-actions">
-            <button type="button" class="pxd-secondary" id="new-call">Start a new call</button>
-            <button type="button" class="pxd-secondary" id="end-call">Hang up</button>
-            <label class="pxd-check pxd-voice"><input type="checkbox" id="read-aloud"> Read aloud</label>
+          <button type="button" class="vc-hang" id="end-call">Hang up</button>
+        </section>
+
+        <section class="vc-team" aria-labelledby="team-title">
+          <h2 id="team-title">What your team sees</h2>
+          <div class="pxd-handoff" id="handoff" hidden>
+            <h3>Call summary</h3>
+            <dl class="pxd-summary-grid" id="summary"></dl>
           </div>
-        </div>
+          <h3>Calendar this week</h3>
+          <div class="pxd-cal" id="calendar" role="img" aria-label="Weekly calendar showing booked and free appointment slots"></div>
+          <p class="pxd-legend"><span><i class="k free"></i>Free</span><span><i class="k busy"></i>Booked</span><span><i class="k new"></i>Booked on this call</span></p>
+          <h3>What the receptionist did</h3>
+          <ol class="pxd-log" id="log" aria-live="polite"><li class="empty">Actions appear here as the call goes on.</li></ol>
+          <details class="vc-approved"><summary>What the receptionist may say</summary>
+            <p class="pxd-small">Anything else becomes a callback.</p><ul class="pxd-approved" id="approved"></ul></details>
+          <div class="pxd-office" role="group" aria-label="Office status">
+            <span>Office is</span>
+            <button type="button" class="pxd-toggle" id="office-open" aria-pressed="true">Open</button>
+            <button type="button" class="pxd-toggle" id="office-closed" aria-pressed="false">After hours</button>
+          </div>
+        </section>
+      </div>
+    </section>
 
-        <h3>What the receptionist did</h3>
-        <ol class="pxd-log" id="log" aria-live="polite"><li class="empty">Actions appear here as the call goes on.</li></ol>
-
-        <div class="pxd-handoff" id="handoff" hidden>
-          <h3>3. What your team receives</h3>
-          <dl class="pxd-summary-grid" id="summary"></dl>
-        </div>
-      </section>
-    </div>
+    <p class="pxt-foot"><span>Sample clinic and data. What you type or say may be sent to an AI model, so leave out real names and health details.</span><button type="button" data-about>How this demo works</button></p>
+    <dialog class="pxt-about" id="about" aria-labelledby="about-title">
+      <h2 id="about-title">How this demo works</h2>
+      <p>This demo runs on invented data (Northwind Clinic). Booking, escalation and every word the receptionist says follow fixed, approved rules. When AI is on (Claude on AWS Bedrock, with OpenRouter and Google Gemini as fallbacks) it helps understand what you type or say in your own words; that text is sent to the AI. The voices are computer-generated. The Speak button uses your browser’s speech recognition, which may send audio to the browser maker. No phone line or real calendar is connected. Please do not give real personal or health details.</p>
+      <button type="button" data-close>Got it</button>
+    </dialog>
   </main>
   <script src="shell.js" defer></script>
   <script type="module" src="app.js"></script>

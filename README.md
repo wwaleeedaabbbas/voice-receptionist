@@ -16,8 +16,18 @@ A sample call to a fictional clinic (Northwind Clinic). The receptionist:
 
 ## What it is not
 
-Fixed rules on invented data. There is no AI model, phone line, speech recognition, calendar integration or network call. Nothing leaves the browser.
-A live version uses the client's own approved information, calendar and phone number.
+Invented data and fixed rules: every word the receptionist says is approved text. AI (when a key is set) only helps understand what a visitor types or says. No phone line or real calendar is connected.
+
+## The voices
+
+Without any setup, calls are spoken by the voice built into the browser. For a better voice, record the guided calls once with ElevenLabs:
+
+```sh
+node scripts/make-voice.mjs          # shows how many characters are still to record; sends nothing
+node scripts/make-voice.mjs --make   # records them into public/voice/
+```
+
+`--make` needs `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_RECEPTIONIST`, `ELEVENLABS_VOICE_CALLER_A` and `ELEVENLABS_VOICE_CALLER_B` in `.env.local` (git-ignored). The free ElevenLabs plan does not allow commercial use, so publish clips made on a paid plan. Visitors play the saved files, so they never use credits, and there is no public text-to-speech address to abuse.
 
 ## Run it
 

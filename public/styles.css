@@ -49,7 +49,7 @@ button{font:inherit;cursor:pointer}
 .pxd-live::before{content:"";width:9px;height:9px;border-radius:50%;background:#b8bec7}
 .pxd-live.on{color:#c62828}.pxd-live.on::before{background:#c62828;animation:pxd-blink 1.2s infinite}
 @keyframes pxd-blink{50%{opacity:.3}}
-.pxd-transcript{height:360px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.pxd-transcript{height:360px;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;}
 .pxd-msg{max-width:84%;padding:10px 14px;border-radius:14px;font-size:14px;line-height:1.5}
 .pxd-msg small{display:block;font-size:11px;font-weight:600;margin-bottom:2px;letter-spacing:.2px}
 .pxd-msg.ai{align-self:flex-start;background:#fff;border:1px solid #e8cc90}.pxd-msg.ai small{color:#885500}
